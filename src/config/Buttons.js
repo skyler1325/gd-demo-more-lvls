@@ -18,7 +18,9 @@ const SceneFadeMs = {
   EndMenuIn: 400
 };
 
-const CreditsLink = "https://www.youtube.com/watch?v=JhKyKEDxo8Q";
+const CreditsLink = "https://www.newgrounds.com/audio/listen/485351";
+const NewgroundsSongUrl = "https://audio.ngfiles.com/485000/485351_Cant-Let-Go.mp3";
+const FallbackCreditsLink = "https://www.youtube.com/watch?v=JhKyKEDxo8Q";
 
 const MenuLinks = [{
   key: "downloadSteam_001",

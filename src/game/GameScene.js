@@ -5,12 +5,27 @@ class GameScene extends Phaser.Scene {
     });
   }
   preload() {
-    if (typeof window !== "undefined") {
-    }
-    if (this.cache.audio.exists("stereo_madness")) {
+    const customMusicUrl = typeof window !== "undefined" && window.__gdAppliedMusicObjectUrl;
+    if (customMusicUrl) {
+      URL.revokeObjectURL(customMusicUrl);
+      window.__gdAppliedMusicObjectUrl = null;
       this.cache.audio.remove("stereo_madness");
+      this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, file => {
+        if (file.key !== "stereo_madness" || file.url !== NewgroundsSongUrl) {
+          return;
+        }
+        console.warn("Could not load the Newgrounds song; using the local fallback.");
+        if (typeof window !== "undefined") {
+          window.__gdSongFallback = true;
+        }
+        this.load.audio("stereo_madness", "assets/audio/StereoMadness.mp3");
+        this.load.start();
+      });
+      if (typeof window !== "undefined") {
+        window.__gdSongFallback = false;
+      }
+      this.load.audio("stereo_madness", NewgroundsSongUrl);
     }
-    this.load.audio("stereo_madness", "assets/audio/StereoMadness.mp3");
   }
   create() {
     setSceneRenderZoom(this);
@@ -448,18 +463,16 @@ class GameScene extends Phaser.Scene {
     const creditLine1 = this.add.bitmapText(centerX, lineY, "goldFont", "Made by RobTop Games", 40).setOrigin(0.5, 0.5).setScale(0.6);
     this._infoPopup.add(creditLine1);
     lineY += 60;
-    const creditLine2 = this.add.bitmapText(centerX, lineY, "goldFont", "Song: Stereo Madness", 40).setOrigin(0.5, 0.5).setScale(0.6);
+    const usingFallbackSong = typeof window !== "undefined" && window.__gdSongFallback;
+    const songTitle = usingFallbackSong ? "Song: Stereo Madness" : "Song: Can't Let Go";
+    const artistName = usingFallbackSong ? "by ForeverBound" : "by DJVI";
+    const artistLink = usingFallbackSong ? FallbackCreditsLink : CreditsLink;
+    const creditLine2 = this.add.bitmapText(centerX, lineY, "goldFont", songTitle, 40).setOrigin(0.5, 0.5).setScale(0.6);
     this._infoPopup.add(creditLine2);
     lineY += 30;
-    const artistLine = this.add.bitmapText(centerX - 20, lineY, "goldFont", "by ForeverBound", 40).setOrigin(0.5, 0.5).setScale(0.6);
+    const artistLine = this.add.bitmapText(centerX, lineY, "goldFont", artistName, 40).setOrigin(0.5, 0.5).setScale(0.6).setInteractive({ useHandCursor: true });
     this._infoPopup.add(artistLine);
-    const ytIconX = centerX - 10 + artistLine.width * 0.6 / 2;
-    const ytBtn = this.add.image(ytIconX + 20 + 50 - 10, lineY + 2, "GJ_GameSheet", "gj_ytIcon_001.png").setScale(0.5).setInteractive();
-    this._infoPopup.add(ytBtn);
-    this._expandHitArea(ytBtn, 2);
-    this._makeBouncyButton(ytBtn, 0.5, () => {
-      window.open(CreditsLink, "_blank");
-    });
+    this._makeBouncyButton(artistLine, 0.6, () => window.open(artistLink, "_blank"));
     const legal1 = this.add.text(centerX, 446, "© 2026 RobTop Games. All rights reserved.", {
       fontSize: "12px",
       color: "#000000",

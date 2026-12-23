@@ -123,6 +123,15 @@ class LoadingScene extends Phaser.Scene {
       this._setProgress(loadRatio);
     });
     this.load.on("loaderror", file => {
+      if (file.key === "stereo_madness" && file.url === NewgroundsSongUrl) {
+        console.warn("Could not load the Newgrounds song; using the local fallback.");
+        if (typeof window !== "undefined") {
+          window.__gdSongFallback = true;
+        }
+        this.load.audio("stereo_madness", "assets/audio/StereoMadness.mp3");
+        this.load.start();
+        return;
+      }
       if (spriteQuality !== "hd" || !file) {
         return;
       }
@@ -183,7 +192,10 @@ class LoadingScene extends Phaser.Scene {
     this.load.image("GJ_square02", imagePathForSpriteQuality("assets/images/GJ_square02.png"));
     this.load.text("level_1", "assets/data/level.txt");
     this.load.json("gjObjects", "assets/data/objects.json");
-    this.load.audio("stereo_madness", "assets/audio/StereoMadness.mp3");
+    if (typeof window !== "undefined") {
+      window.__gdSongFallback = false;
+    }
+    this.load.audio("stereo_madness", NewgroundsSongUrl);
     this.load.audio("explode_11", "assets/audio/explode_11.ogg");
     this.load.audio("endStart_02", "assets/audio/endStart_02.ogg");
     this.load.audio("playSound_01", "assets/audio/playSound_01.ogg");
