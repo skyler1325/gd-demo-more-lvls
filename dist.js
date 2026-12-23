@@ -104103,27 +104103,48 @@ function parseGjLevelObjectRecord(recordText) {
 }
 
 function parseCompressedGjLevelString(levelBase64) {
-  const normalizedBase64 = (function normalizeBase64(raw) {
+  function normalizeBase64(raw) {
     let padded = raw.replace(/-/g, "+").replace(/_/g, "/");
     while (padded.length % 4 !== 0) {
       padded += "=";
     }
     return padded;
-  })(levelBase64.trim());
-
-  const binary = atob(normalizedBase64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
   }
 
-  const onceInflated = zlibExports.inflate(bytes);
-  const firstByte = onceInflated[0];
-  const secondByte = onceInflated[1];
-  const isGzip = firstByte === 0x1f && secondByte === 0x8b;
-  const isZlib = (firstByte & 0x0f) === 8 && ((firstByte << 8) | secondByte) % 31 === 0;
-  const inflated = isGzip || isZlib ? zlibExports.inflate(onceInflated) : onceInflated;
-  const decoded = new TextDecoder().decode(inflated);
+  function base64ToBytes(raw) {
+    const binary = atob(normalizeBase64(raw.trim()));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function isCompressed(bytes) {
+    if (bytes.length < 2) {
+      return false;
+    }
+    const firstByte = bytes[0];
+    const secondByte = bytes[1];
+    const isGzip = firstByte === 0x1f && secondByte === 0x8b;
+    const isZlib = (firstByte & 0x0f) === 8 && ((firstByte << 8) | secondByte) % 31 === 0;
+    return isGzip || isZlib;
+  }
+
+  let inflated = zlibExports.inflate(base64ToBytes(levelBase64));
+  if (isCompressed(inflated)) {
+    inflated = zlibExports.inflate(inflated);
+  }
+
+  let decoded = new TextDecoder().decode(inflated);
+  const k4Match = decoded.match(/<k>k4<\/k><s>([\s\S]*?)<\/s>/);
+  if (k4Match) {
+    inflated = zlibExports.inflate(base64ToBytes(k4Match[1]));
+    if (isCompressed(inflated)) {
+      inflated = zlibExports.inflate(inflated);
+    }
+    decoded = new TextDecoder().decode(inflated);
+  }
   console.log("Inflated level data:", decoded);
 
   const parts = decoded.split(";");
