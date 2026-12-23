@@ -622,6 +622,10 @@ class GameLevel {
             portalModeType = objectTypeFlyMode;
           } else if (def.sub === "cube") {
             portalModeType = objectTypeCubeMode;
+          } else if (def.sub === "gravity_flip") {
+            portalModeType = collisionPortalGravityFlip;
+          } else if (def.sub === "gravity_normal") {
+            portalModeType = collisionPortalGravityNormal;
           }
           if (portalModeType) {
             let portalRect = new CollisionRect(portalModeType, worldX, gameY, portalHitboxW, portalH);
@@ -629,6 +633,16 @@ class GameLevel {
             this.objects.push(portalRect);
             this._addCollisionToSection(portalRect);
           }
+        } else if (def.type === objectTypePad || def.type === objectTypeRing) {
+          const collisionType = def.type === objectTypePad ? collisionPad : collisionRing;
+          const hitboxW = def.type === objectTypePad ? 54 : 72;
+          const hitboxH = def.type === objectTypePad ? 22 : 72;
+          const interactionRect = new CollisionRect(collisionType, worldX, gameY, hitboxW, hitboxH);
+          interactionRect.objectId = obj.id;
+          interactionRect.jumpVelocity = def.jumpVelocity || 0;
+          interactionRect.gravityFlip = !!def.gravityFlip;
+          this.objects.push(interactionRect);
+          this._addCollisionToSection(interactionRect);
         }
       }
     }

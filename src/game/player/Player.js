@@ -1037,6 +1037,8 @@ class Player {
     this.p.collideBottom = 0;
     this.p.onCeiling = false;
     let landedOnSolid = false;
+    let padToActivate = null;
+    const approachingSurface = this.p.yVelocity * this.flipMod() < 0;
     const nearby = this._gameLayer.getNearbySectionObjects(playerX);
     for (let rect of nearby) {
       let left = rect.x - rect.w / 2;
@@ -1044,6 +1046,32 @@ class Player {
       let top = rect.y - rect.h / 2;
       let bottom = rect.y + rect.h / 2;
       if (!(playerX + 30 <= left) && !(playerX - 30 >= right) && !(py + halfW <= top) && !(py - halfW >= bottom)) {
+        if (rect.type === collisionPad) {
+          if (!rect.activated && approachingSurface) {
+            padToActivate = rect;
+          }
+          continue;
+        }
+        if (rect.type === collisionRing) {
+          if (!rect.activated && this.p.upKeyPressed && !this.p.isFlying) {
+            rect.activated = true;
+            this.p.upKeyPressed = false;
+            this._activateJumpRing(rect);
+          }
+          continue;
+        }
+        if (rect.type === collisionPortalGravityFlip || rect.type === collisionPortalGravityNormal) {
+          if (!rect.activated) {
+            rect.activated = true;
+            this._playPortalShine(rect);
+            this.p.gravityFlipped = rect.type === collisionPortalGravityFlip;
+            this.p.yVelocity = this.flipMod() * Math.abs(this.p.yVelocity);
+            this.p.onGround = false;
+            this.p.canJump = false;
+            this.p.isJumping = false;
+          }
+          continue;
+        }
         if (rect.type !== objectTypeFlyMode) {
           if (rect.type !== objectTypeCubeMode) {
             if (rect.type === collisionHazard) {
@@ -1058,9 +1086,12 @@ class Player {
               let feetLast = lastY - halfW + hitInset;
               let headPrev = py + halfW - hitInset;
               let headLast = lastY + halfW - hitInset;
+              const invertedGravity = this.p.gravityFlipped;
+              const surfaceContact = invertedGravity ? headPrev <= top || headLast <= top : feetPrev >= bottom || feetLast >= bottom;
+              const movingTowardSurface = invertedGravity ? this.p.yVelocity >= 0 || this.p.onGround : this.p.yVelocity <= 0 || this.p.onGround;
               const crushPad = 9;
               const crushZone = playerX + crushPad > left && playerX - crushPad < right && py + crushPad > top && py - crushPad < bottom;
-              const onTop = (this.p.yVelocity <= 0 || this.p.onGround) && (feetPrev >= bottom || feetLast >= bottom);
+              const onTop = movingTowardSurface && surfaceContact;
               if (crushZone && !onTop && !this.p.platformerMode) {
                 if (!this.p.noclipEnabled) {
                   this.killPlayer();
@@ -1079,11 +1110,15 @@ class Player {
                     continue;
                   }
                 }
-                if ((feetPrev >= bottom || feetLast >= bottom) && (this.p.yVelocity <= 0 || this.p.onGround)) {
-                  this.p.y = bottom + halfW;
+                if (surfaceContact && movingTowardSurface) {
+                  this.p.y = invertedGravity ? top - halfW : bottom + halfW;
                   this.hitGround();
                   landedOnSolid = true;
-                  this.p.collideBottom = bottom;
+                  if (invertedGravity) {
+                    this.p.collideTop = top;
+                  } else {
+                    this.p.collideBottom = bottom;
+                  }
                   if (!this.p.isFlying) {
                     this._checkSnapJump(rect);
                   }
@@ -1098,6 +1133,13 @@ class Player {
                 }
                 if ((headPrev <= top || headLast <= top) && this.p.yVelocity > 0 && !this.p.isFlying && this._platformer && this._platformer.shouldBonkUnderSolid()) {
                   this.p.y = top - halfW;
+                  this.p.yVelocity = 0;
+                  this.p.isJumping = false;
+                  this.p.onGround = false;
+                  continue;
+                }
+                if (invertedGravity && (feetPrev >= bottom || feetLast >= bottom) && this.p.yVelocity < 0 && !this.p.isFlying && this._platformer && this._platformer.shouldBonkUnderSolid()) {
+                  this.p.y = bottom + halfW;
                   this.p.yVelocity = 0;
                   this.p.isJumping = false;
                   this.p.onGround = false;
@@ -1138,6 +1180,13 @@ class Player {
       this.hitGround();
       this.p.onCeiling = true;
     }
+    if (padToActivate && this.p.onGround && !padToActivate.activated) {
+      padToActivate.activated = true;
+      this.p.yVelocity = this.flipMod() * (padToActivate.jumpVelocity || 30);
+      this.p.onGround = false;
+      this.p.canJump = false;
+      this.p.isJumping = true;
+    }
     if (this.p.isFlying) {
       const onFloor = this.p.y <= floorY + 30;
       const onCeil = ceilingY !== null && this.p.y >= ceilingY - 30;
@@ -1145,6 +1194,37 @@ class Player {
         this.p.onGround = false;
       }
     }
+  }
+  tryActivateJumpRing() {
+    if (this.p.isFlying) {
+      return false;
+    }
+    const playerX = this._scene._playerWorldX;
+    const playerY = this.p.y;
+    for (const rect of this._gameLayer.getNearbySectionObjects(playerX)) {
+      if (rect.type !== collisionRing || rect.activated) {
+        continue;
+      }
+      if (Math.abs(playerX - rect.x) >= (rect.w + 60) / 2 || Math.abs(playerY - rect.y) >= (rect.h + 60) / 2) {
+        continue;
+      }
+      rect.activated = true;
+      this.p.upKeyPressed = false;
+      this._activateJumpRing(rect);
+      return true;
+    }
+    return false;
+  }
+  _activateJumpRing(ring) {
+    if (ring.gravityFlip) {
+      this.p.gravityFlipped = !this.p.gravityFlipped;
+      this.p.yVelocity = this.flipMod() * 22.360064;
+    } else {
+      this.p.yVelocity = this.flipMod() * (ring.jumpVelocity || 22.360064);
+    }
+    this.p.onGround = false;
+    this.p.canJump = false;
+    this.p.isJumping = true;
   }
   drawHitboxes(gfx, cameraX, cameraYOffset) {
     gfx.clear();

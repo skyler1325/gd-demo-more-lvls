@@ -36,6 +36,10 @@ const collisionSolid = "solid";
 const collisionHazard = "hazard";
 const collisionPortalFly = "portal_fly";
 const collisionPortalCube = "portal_cube";
+const collisionPortalGravityFlip = "portal_gravity_flip";
+const collisionPortalGravityNormal = "portal_gravity_normal";
+const collisionPad = "pad";
+const collisionRing = "ring";
 const groundBaselineY = 460;
 function gameYToWorldY(gameY) {
   return groundBaselineY - gameY;

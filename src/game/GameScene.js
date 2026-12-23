@@ -855,7 +855,10 @@ class GameScene extends Phaser.Scene {
     if (!this._slideIn && !this._state.isDead) {
       this._state.upKeyDown = true;
       this._state.upKeyPressed = true;
-      if (!this._state.isFlying && this._state.canJump) {
+      const activatedRing = this._player.tryActivateJumpRing();
+      if (activatedRing) {
+        this._totalJumps++;
+      } else if (!this._state.isFlying && this._state.canJump) {
         this._player.updateJump(0);
         this._totalJumps++;
       }
