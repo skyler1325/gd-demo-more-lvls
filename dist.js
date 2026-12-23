@@ -104118,7 +104118,11 @@ function parseCompressedGjLevelString(levelBase64) {
   }
 
   const onceInflated = zlibExports.inflate(bytes);
-  const inflated = zlibExports.inflate(onceInflated);
+  const firstByte = onceInflated[0];
+  const secondByte = onceInflated[1];
+  const isGzip = firstByte === 0x1f && secondByte === 0x8b;
+  const isZlib = (firstByte & 0x0f) === 8 && ((firstByte << 8) | secondByte) % 31 === 0;
+  const inflated = isGzip || isZlib ? zlibExports.inflate(onceInflated) : onceInflated;
   const decoded = new TextDecoder().decode(inflated);
   console.log("Inflated level data:", decoded);
 
