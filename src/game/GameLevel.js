@@ -93,7 +93,7 @@ class GameLevel {
   // scrolling ground/ceiling tiles, floor line and edge shadows (tint updated with setGroundColor from ColorManager)
   _buildGround() {
     const scene = this._scene;
-    const groundSquareFrame = scene.textures.getFrame("GJ_WebSheet", "groundSquare_01_001.png");
+    const groundSquareFrame = scene.textures.getFrame("GJ_GameSheet", "groundSquare_01_001.png");
     this._tileW = groundSquareFrame ? groundSquareFrame.width : 1012;
     this._groundTiles = [];
     this._ceilingTiles = [];
@@ -102,13 +102,13 @@ class GameLevel {
     const startWorldX = -viewportHalfMinus150;
     for (let ti = 0; ti < tileCount; ti++) {
       let tileWorldX = startWorldX + ti * this._tileW;
-      let groundImg = scene.add.image(0, baselineY, "GJ_WebSheet", "groundSquare_01_001.png");
+      let groundImg = scene.add.image(0, baselineY, "GJ_GameSheet", "groundSquare_01_001.png");
       groundImg.setOrigin(0, 0);
       groundImg.setTint(17578);
       groundImg.setDepth(20);
       groundImg._worldX = tileWorldX;
       this._groundTiles.push(groundImg);
-      let ceilingImg = scene.add.image(0, baselineY, "GJ_WebSheet", "groundSquare_01_001.png");
+      let ceilingImg = scene.add.image(0, baselineY, "GJ_GameSheet", "groundSquare_01_001.png");
       ceilingImg.setOrigin(0, 1);
       ceilingImg.setFlipY(true);
       ceilingImg.setTint(17578);
@@ -118,16 +118,16 @@ class GameLevel {
       this._ceilingTiles.push(ceilingImg);
     }
     this._maxGroundWorldX = startWorldX + (tileCount - 1) * this._tileW;
-    const floorLineFrame = scene.textures.getFrame("GJ_WebSheet", "floorLine_01_001.png");
+    const floorLineFrame = scene.textures.getFrame("GJ_GameSheet", "floorLine_01_001.png");
     const floorLineW = floorLineFrame ? floorLineFrame.width : 888;
     const floorLineScaleX = gameWidth / floorLineW;
-    this._groundLine = scene.add.image(gameWidth / 2, baselineY - 1, "GJ_WebSheet", "floorLine_01_001.png").setOrigin(0.5, 0).setScale(floorLineScaleX, 1).setBlendMode(blendAdditive).setDepth(21).setScrollFactor(0);
-    this._ceilingLine = scene.add.image(gameWidth / 2, baselineY + 1, "GJ_WebSheet", "floorLine_01_001.png").setOrigin(0.5, 1).setScale(floorLineScaleX, 1).setFlipY(true).setBlendMode(blendAdditive).setDepth(21).setScrollFactor(0).setVisible(false);
+    this._groundLine = scene.add.image(gameWidth / 2, baselineY - 1, "GJ_GameSheet", "floorLine_01_001.png").setOrigin(0.5, 0).setScale(floorLineScaleX, 1).setBlendMode(blendAdditive).setDepth(21).setScrollFactor(0);
+    this._ceilingLine = scene.add.image(gameWidth / 2, baselineY + 1, "GJ_GameSheet", "floorLine_01_001.png").setOrigin(0.5, 1).setScale(floorLineScaleX, 1).setFlipY(true).setBlendMode(blendAdditive).setDepth(21).setScrollFactor(0).setVisible(false);
     const shadowAlpha = 100 / 255;
-    this._groundShadowL = scene.add.image(-1, baselineY, "GJ_WebSheet", "groundSquareShadow_001.png").setOrigin(0, 0).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setBlendMode(blendNormal);
-    this._groundShadowR = scene.add.image(gameWidth + 1, baselineY, "GJ_WebSheet", "groundSquareShadow_001.png").setOrigin(1, 0).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setFlipX(true).setBlendMode(blendNormal);
-    this._ceilingShadowL = scene.add.image(-1, baselineY, "GJ_WebSheet", "groundSquareShadow_001.png").setOrigin(0, 1).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setFlipY(true).setBlendMode(blendNormal).setVisible(false);
-    this._ceilingShadowR = scene.add.image(gameWidth + 1, baselineY, "GJ_WebSheet", "groundSquareShadow_001.png").setOrigin(1, 1).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setFlipX(true).setFlipY(true).setBlendMode(blendNormal).setVisible(false);
+    this._groundShadowL = scene.add.image(-1, baselineY, "GJ_GameSheet", "groundSquareShadow_001.png").setOrigin(0, 0).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setBlendMode(blendNormal);
+    this._groundShadowR = scene.add.image(gameWidth + 1, baselineY, "GJ_GameSheet", "groundSquareShadow_001.png").setOrigin(1, 0).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setFlipX(true).setBlendMode(blendNormal);
+    this._ceilingShadowL = scene.add.image(-1, baselineY, "GJ_GameSheet", "groundSquareShadow_001.png").setOrigin(0, 1).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setFlipY(true).setBlendMode(blendNormal).setVisible(false);
+    this._ceilingShadowR = scene.add.image(gameWidth + 1, baselineY, "GJ_GameSheet", "groundSquareShadow_001.png").setOrigin(1, 1).setScrollFactor(0).setDepth(22).setAlpha(shadowAlpha).setScale(0.7, 1).setFlipX(true).setFlipY(true).setBlendMode(blendNormal).setVisible(false);
   }
   resizeScreen() {
     var refTintGround;
@@ -138,17 +138,17 @@ class GameLevel {
     const baselineY2 = gameYToWorldY(0);
     while (this._groundTiles.length < neededTiles) {
       const newWorldX = this._maxGroundWorldX + tileW;
-      let newGround = scene.add.image(0, baselineY2, "GJ_WebSheet", "groundSquare_01_001.png");
+      let newGround = scene.add.image(0, baselineY2, "GJ_GameSheet", "groundSquare_01_001.png");
       newGround.setOrigin(0, 0).setTint(((refTintGround = this._groundTiles[0]) == null ? undefined : refTintGround.tintTopLeft) || 17578).setDepth(20);
       newGround._worldX = newWorldX;
       this._groundTiles.push(newGround);
-      let newCeiling = scene.add.image(0, baselineY2, "GJ_WebSheet", "groundSquare_01_001.png");
+      let newCeiling = scene.add.image(0, baselineY2, "GJ_GameSheet", "groundSquare_01_001.png");
       newCeiling.setOrigin(0, 1).setFlipY(true).setTint(((refTintCeil = this._groundTiles[0]) == null ? undefined : refTintCeil.tintTopLeft) || 17578).setDepth(20).setVisible(false);
       newCeiling._worldX = newWorldX;
       this._ceilingTiles.push(newCeiling);
       this._maxGroundWorldX = newWorldX;
     }
-    const floorLineFrame2 = this._scene.textures.getFrame("GJ_WebSheet", "floorLine_01_001.png");
+    const floorLineFrame2 = this._scene.textures.getFrame("GJ_GameSheet", "floorLine_01_001.png");
     const floorLineScaleX2 = gameWidth / (floorLineFrame2 ? floorLineFrame2.width : 888);
     this._groundLine.x = gameWidth / 2;
     this._groundLine.setScale(floorLineScaleX2, 1);
@@ -552,7 +552,7 @@ class GameLevel {
           }
         };
         const particleTargetRadius = 20;
-        let portalParticles = scene.add.particles(emitterX, particleY, "GJ_WebSheet", {
+        let portalParticles = scene.add.particles(emitterX, particleY, "GJ_GameSheet", {
           frame: "square.png",
           lifespan: {
             min: 200,
@@ -660,12 +660,12 @@ class GameLevel {
     const pillarCount = Math.round(16);
     this._endPortalContainer = scene.add.container(endX, portalWorldY);
     for (let pi = 0; pi < pillarCount; pi++) {
-      const pillar = scene.add.image(0, (pi - Math.floor(pillarCount / 2)) * gridCellPx, "GJ_WebSheet", "square_02_001.png").setAngle(-90);
+      const pillar = scene.add.image(0, (pi - Math.floor(pillarCount / 2)) * gridCellPx, "GJ_GameSheet", "square_02_001.png").setAngle(-90);
       this._endPortalContainer.add(pillar);
     }
     this.container.add(this._endPortalContainer);
-    this._endPortalShine = scene.add.image(endX - 58, portalWorldY, "GJ_WebSheet", "gradientBar.png");
-    const gradientH = ((gradientFrameRef = scene.textures.getFrame("GJ_WebSheet", "gradientBar.png")) == null ? undefined : gradientFrameRef.height) || 64;
+    this._endPortalShine = scene.add.image(endX - 58, portalWorldY, "GJ_GameSheet", "gradientBar.png");
+    const gradientH = ((gradientFrameRef = scene.textures.getFrame("GJ_GameSheet", "gradientBar.png")) == null ? undefined : gradientFrameRef.height) || 64;
     this._endPortalShine.setBlendMode(blendAdditive);
     this._endPortalShine.setTint(tintLimeGreen);
     this._endPortalShine.setScale(1, 960 / gradientH);
@@ -680,7 +680,7 @@ class GameLevel {
         return pt;
       }
     };
-    this._endPortalEmitter = scene.add.particles(endEmitterX, portalWorldY, "GJ_WebSheet", {
+    this._endPortalEmitter = scene.add.particles(endEmitterX, portalWorldY, "GJ_GameSheet", {
       frame: "square.png",
       lifespan: {
         min: 200,

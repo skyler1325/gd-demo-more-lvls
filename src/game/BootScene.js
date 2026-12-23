@@ -14,9 +14,10 @@ class BootScene extends Phaser.Scene {
         blendNormal = game.renderer.addBlendMode([gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA], gl.FUNC_ADD);
       }
     })(this.game);
-    let gjAtlasData = loadJsonSync("assets/data/GJ_WebSheet.json");
-    if (spriteQuality === "hd") {gjAtlasData = scaleAtlasJsonForDoubleResolution(gjAtlasData)}
-    this.load.atlas("GJ_WebSheet", imagePathForSpriteQuality("assets/images/GJ_WebSheet.png"), gjAtlasData);
+    const atlasJsonPath = spriteQuality === "hd"
+      ? "assets/data/GJ_GameSheet-hd.json"
+      : "assets/data/GJ_GameSheet.json";
+    this.load.multiatlas("GJ_GameSheet", atlasJsonPath, "assets/images/");
     this.load.image("game_bg_01", imagePathForSpriteQuality("assets/images/game_bg_01_001.png"));
     this.load.image("sliderBar", imagePathForSpriteQuality("assets/images/sliderBar.png"));
     this.load.image("goldFont", imagePathForSpriteQuality("assets/fonts/goldFont.png"));

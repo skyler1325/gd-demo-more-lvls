@@ -1,4 +1,4 @@
-const TEXTURE_ATLAS_KEYS = ["GJ_WebSheet"];
+const TEXTURE_ATLAS_KEYS = ["GJ_GameSheet"];
 
 function resolveAtlasFrame(scene, frameKey) {
   for (let atlasKey of TEXTURE_ATLAS_KEYS) {

@@ -46,7 +46,7 @@ class GameScene extends Phaser.Scene {
     this._level.createEndPortal(this);
     this._glitterCenterX = 0;
     this._glitterCenterY = groundBaselineY;
-    this._glitterEmitter = this.add.particles(0, 0, "GJ_WebSheet", {
+    this._glitterEmitter = this.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       speed: 0,
       scale: {
@@ -91,37 +91,37 @@ class GameScene extends Phaser.Scene {
     this._firstPlay = true;
     this._player.setCubeVisible(false);
     this._player.setShipVisible(false);
-    this._logo = this.add.image(0, 100, "GJ_WebSheet", "GJ_logo_001.png").setScrollFactor(0).setDepth(30);
-    this._robLogo = this.add.image(160, 555, "GJ_WebSheet", "RobTopLogoBig_001.png").setScrollFactor(0).setDepth(30).setScale(0.9);
+    this._logo = this.add.image(0, 100, "GJ_GameSheet", "GJ_logo_001.png").setScrollFactor(0).setDepth(30);
+    this._robLogo = this.add.image(160, 555, "GJ_GameSheet", "RobTopLogoBig_001.png").setScrollFactor(0).setDepth(30).setScale(0.9);
     this._copyrightText = this.add.text(0, 625, "© 2026 RobTop Games · geometrydash.com", {
       fontSize: "14px",
       color: "#ffffff",
       fontFamily: "Arial"
     }).setOrigin(1, 1).setScrollFactor(0).setDepth(30).setAlpha(0.3);
-    this._tryMeImg = this.add.image(0, 182.5, "GJ_WebSheet", "tryMe_001.png").setScrollFactor(0).setDepth(30);
+    this._tryMeImg = this.add.image(0, 182.5, "GJ_GameSheet", "tryMe_001.png").setScrollFactor(0).setDepth(30);
     this._downloadBtns = [];
     for (let i = 0; i < MenuLinks.length; i++) {
       const store = MenuLinks[i];
       const btnScale = 1 / 1.5;
-      const img = this.add.image(0, 0, "GJ_WebSheet", store.key + ".png").setScrollFactor(0).setDepth(30).setScale(btnScale).setInteractive();
+      const img = this.add.image(0, 0, "GJ_GameSheet", store.key + ".png").setScrollFactor(0).setDepth(30).setScale(btnScale).setInteractive();
       this._makeBouncyButton(img, btnScale, () => window.open(store.url, "_blank"), () => this._menuActive);
       this._downloadBtns.push(img);
     }
     const fullscreenOn = this.scale.isFullscreen;
-    this._menuFsBtn = this.add.image(33, 33, "GJ_WebSheet", fullscreenOn ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png").setScrollFactor(0).setDepth(30).setScale(0.64).setAlpha(0.8).setTint(Phaser.Display.Color.GetColor(0, Math.round(102), 255)).setInteractive();
+    this._menuFsBtn = this.add.image(33, 33, "GJ_GameSheet", fullscreenOn ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png").setScrollFactor(0).setDepth(30).setScale(0.64).setAlpha(0.8).setTint(Phaser.Display.Color.GetColor(0, Math.round(102), 255)).setInteractive();
     this._expandHitArea(this._menuFsBtn, 1.5);
     this._makeBouncyButton(this._menuFsBtn, 0.64, () => {
       const willBeFullscreen = !this.scale.isFullscreen;
-      this._menuFsBtn.setTexture("GJ_WebSheet", willBeFullscreen ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png");
+      this._menuFsBtn.setTexture("GJ_GameSheet", willBeFullscreen ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png");
       this._expandHitArea(this._menuFsBtn, 1.5);
       this._toggleFullscreen();
     }, () => this._menuActive);
-    this._menuInfoBtn = this.add.image(gameWidth - 30 - 3, 33, "GJ_WebSheet", "GJ_infoIcon_001.png").setScrollFactor(0).setDepth(30).setScale(0.64).setAlpha(0.8).setTint(Phaser.Display.Color.GetColor(0, Math.round(102), 255)).setInteractive();
+    this._menuInfoBtn = this.add.image(gameWidth - 30 - 3, 33, "GJ_GameSheet", "GJ_infoIcon_001.png").setScrollFactor(0).setDepth(30).setScale(0.64).setAlpha(0.8).setTint(Phaser.Display.Color.GetColor(0, Math.round(102), 255)).setInteractive();
     this._expandHitArea(this._menuInfoBtn, 1.5);
     this._makeBouncyButton(this._menuInfoBtn, 0.64, () => {
       this._buildInfoPopup();
     }, () => this._menuActive && !this._infoPopup);
-    this._menuGlitter = this.add.particles(0, 0, "GJ_WebSheet", {
+    this._menuGlitter = this.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       speed: 0,
       scale: {
@@ -148,7 +148,7 @@ class GameScene extends Phaser.Scene {
         max: 100
       }
     }).setScrollFactor(0).setDepth(29);
-    this._playBtn = this.add.image(0, 0, "GJ_WebSheet", "GJ_playBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
+    this._playBtn = this.add.image(0, 0, "GJ_GameSheet", "GJ_playBtn_001.png").setScrollFactor(0).setDepth(30).setInteractive();
     this._playBtnPressed = false;
     this._makeBouncyButton(this._playBtn, 1, () => {
       this._audio.playEffect("playSound_01", {
@@ -164,7 +164,7 @@ class GameScene extends Phaser.Scene {
     this._rightKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT);
     this._aKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this._dKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this._pauseBtn = this.add.image(gameWidth - 30, 30, "GJ_WebSheet", "GJ_pauseBtn_clean_001.png").setScrollFactor(0).setDepth(30).setAlpha(75 / 255).setVisible(false);
+    this._pauseBtn = this.add.image(gameWidth - 30, 30, "GJ_GameSheet", "GJ_pauseBtn_clean_001.png").setScrollFactor(0).setDepth(30).setAlpha(75 / 255).setVisible(false);
     this._pauseBtn.setInteractive();
     this._expandHitArea(this._pauseBtn, 2);
     this._pauseBtn.on("pointerdown", () => this._pauseGame());
@@ -349,12 +349,12 @@ class GameScene extends Phaser.Scene {
     const pausePanel = this._drawScale9(screenCenterX, pauseCenterY, panelWidth, 600, "square04_001", pauseSlice, 0, 150 / 255);
     this._pauseContainer.add(pausePanel);
     const fullscreenActive = this.scale.isFullscreen;
-    const pauseFsBtn = this.add.image(screenCenterX - panelWidth / 2 + 40, 60, "GJ_WebSheet", fullscreenActive ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png").setScale(0.64).setInteractive();
+    const pauseFsBtn = this.add.image(screenCenterX - panelWidth / 2 + 40, 60, "GJ_GameSheet", fullscreenActive ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png").setScale(0.64).setInteractive();
     this._expandHitArea(pauseFsBtn, 2.5);
     this._pauseContainer.add(pauseFsBtn);
     this._makeBouncyButton(pauseFsBtn, 0.64, () => {
       const willBeFullscreen = !this.scale.isFullscreen;
-      pauseFsBtn.setTexture("GJ_WebSheet", willBeFullscreen ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png");
+      pauseFsBtn.setTexture("GJ_GameSheet", willBeFullscreen ? "toggleFullscreenOff_001.png" : "toggleFullscreenOn_001.png");
       this._expandHitArea(pauseFsBtn, 2.5);
       this._toggleFullscreen();
     });
@@ -362,52 +362,52 @@ class GameScene extends Phaser.Scene {
     this._pauseContainer.add(this._pauseTitleText);
     const progressRowY = 170;
     const bestPct = this._bestPercent || 0;
-    const progressBarBg = this.add.image(screenCenterX, progressRowY, "GJ_WebSheet", "GJ_progressBar_001.png").setTint(0).setAlpha(125 / 255);
+    const progressBarBg = this.add.image(screenCenterX, progressRowY, "GJ_GameSheet", "GJ_progressBar_001.png").setTint(0).setAlpha(125 / 255);
     this._pauseContainer.add(progressBarBg);
-    const barFrame = this.textures.getFrame("GJ_WebSheet", "GJ_progressBar_001.png");
+    const barFrame = this.textures.getFrame("GJ_GameSheet", "GJ_progressBar_001.png");
     const barFullW = barFrame ? barFrame.width : 680;
     const barFullH = barFrame ? barFrame.height : 40;
     const fillW = Math.max(1, Math.floor(barFullW * (bestPct / 100)));
-    const progressBarFill = this.add.image(0, 0, "GJ_WebSheet", "GJ_progressBar_001.png").setTint(65280).setScale(0.992, 0.86).setOrigin(0, 0.5).setCrop(0, 0, fillW, barFullH);
+    const progressBarFill = this.add.image(0, 0, "GJ_GameSheet", "GJ_progressBar_001.png").setTint(65280).setScale(0.992, 0.86).setOrigin(0, 0.5).setCrop(0, 0, fillW, barFullH);
     progressBarFill.setPosition(screenCenterX - barFullW * 0.992 / 2, progressRowY);
     this._pauseContainer.add(progressBarFill);
     this._pauseContainer.add(this.add.bitmapText(screenCenterX, progressRowY, "bigFont", bestPct + "%", 30).setOrigin(0.5, 0.5).setScale(0.7));
     this._pauseContainer.add(this.add.bitmapText(screenCenterX, 130, "bigFont", "Normal Mode", 30).setOrigin(0.5, 0.5).setScale(0.78));
     const pauseBtnWidths = PauseButtons.map(btn => {
-      const fr = this.textures.getFrame("GJ_WebSheet", btn.frame);
+      const fr = this.textures.getFrame("GJ_GameSheet", btn.frame);
       return fr ? fr.width : 246;
     });
     let rowLeft = screenCenterX - (pauseBtnWidths.reduce((sum, w) => sum + w, 0) + (PauseButtons.length - 1) * 40) / 2;
     for (let i = 0; i < PauseButtons.length; i++) {
       const spec = PauseButtons[i];
       const w = pauseBtnWidths[i];
-      const img = this.add.image(rowLeft + w / 2, 330, "GJ_WebSheet", spec.frame).setInteractive();
+      const img = this.add.image(rowLeft + w / 2, 330, "GJ_GameSheet", spec.frame).setInteractive();
       this._pauseContainer.add(img);
       this._makeBouncyButton(img, 1, this._pauseRowButtonAction(spec.kind));
       rowLeft += w + 40;
     }
     const sliderRowY = 500;
     const sliderScale = 0.7;
-    const grooveFrame = this.textures.getFrame("GJ_WebSheet", "slidergroove.png");
+    const grooveFrame = this.textures.getFrame("GJ_GameSheet", "slidergroove.png");
     const grooveWidth = grooveFrame ? grooveFrame.width : 420;
     const addVolumeSlider = (centerX, iconFrame, volume, onVolumeChange) => {
-      this._pauseContainer.add(this.add.image(centerX - 180 - 5, sliderRowY, "GJ_WebSheet", iconFrame).setScale(1.2));
+      this._pauseContainer.add(this.add.image(centerX - 180 - 5, sliderRowY, "GJ_GameSheet", iconFrame).setScale(1.2));
       const trackW = (grooveWidth - 8) * sliderScale;
       const trackLeft = centerX - grooveWidth * sliderScale / 2 + 2.8;
       const fillW0 = volume * trackW;
       const fillSprite = this.add.tileSprite(trackLeft, sliderRowY, fillW0 > 0 ? fillW0 : 1, 11.2, "sliderBar").setOrigin(0, 0.5).setVisible(fillW0 > 0);
       this._pauseContainer.add(fillSprite);
-      const grooveImg = this.add.image(centerX, sliderRowY, "GJ_WebSheet", "slidergroove.png").setScale(sliderScale);
+      const grooveImg = this.add.image(centerX, sliderRowY, "GJ_GameSheet", "slidergroove.png").setScale(sliderScale);
       this._pauseContainer.add(grooveImg);
       const thumbX = trackLeft + volume * trackW;
-      const thumb = this.add.image(thumbX, sliderRowY, "GJ_WebSheet", "sliderthumb.png").setScale(sliderScale).setInteractive({
+      const thumb = this.add.image(thumbX, sliderRowY, "GJ_GameSheet", "sliderthumb.png").setScale(sliderScale).setInteractive({
         draggable: true,
         useHandCursor: true
       });
       this._pauseContainer.add(thumb);
-      thumb.on("pointerdown", () => thumb.setTexture("GJ_WebSheet", "sliderthumbsel.png"));
-      thumb.on("pointerup", () => thumb.setTexture("GJ_WebSheet", "sliderthumb.png"));
-      thumb.on("pointerout", () => thumb.setTexture("GJ_WebSheet", "sliderthumb.png"));
+      thumb.on("pointerdown", () => thumb.setTexture("GJ_GameSheet", "sliderthumbsel.png"));
+      thumb.on("pointerup", () => thumb.setTexture("GJ_GameSheet", "sliderthumb.png"));
+      thumb.on("pointerout", () => thumb.setTexture("GJ_GameSheet", "sliderthumb.png"));
       thumb.on("drag", (_pointer, dragX) => {
         thumb.x = Math.max(trackLeft, Math.min(trackLeft + trackW, dragX));
         const ratio = (thumb.x - trackLeft) / trackW;
@@ -437,7 +437,7 @@ class GameScene extends Phaser.Scene {
     const infoSlice = this.textures.get("GJ_square02").source[0].width * 0.325;
     const infoPanel = this._drawScale9(centerX, centerY, 480, panelH, "GJ_square02", infoSlice, 16777215, 1);
     this._infoPopup.add(infoPanel);
-    const closeBtn = this.add.image(centerX - 240 + 20, 172, "GJ_WebSheet", "GJ_closeBtn_001.png").setScale(0.8).setInteractive();
+    const closeBtn = this.add.image(centerX - 240 + 20, 172, "GJ_GameSheet", "GJ_closeBtn_001.png").setScale(0.8).setInteractive();
     this._infoPopup.add(closeBtn);
     this._expandHitArea(closeBtn, 2);
     this._makeBouncyButton(closeBtn, 0.8, () => this._closeInfoPopup());
@@ -454,7 +454,7 @@ class GameScene extends Phaser.Scene {
     const artistLine = this.add.bitmapText(centerX - 20, lineY, "goldFont", "by ForeverBound", 40).setOrigin(0.5, 0.5).setScale(0.6);
     this._infoPopup.add(artistLine);
     const ytIconX = centerX - 10 + artistLine.width * 0.6 / 2;
-    const ytBtn = this.add.image(ytIconX + 20 + 50 - 10, lineY + 2, "GJ_WebSheet", "gj_ytIcon_001.png").setScale(0.5).setInteractive();
+    const ytBtn = this.add.image(ytIconX + 20 + 50 - 10, lineY + 2, "GJ_GameSheet", "gj_ytIcon_001.png").setScale(0.5).setInteractive();
     this._infoPopup.add(ytBtn);
     this._expandHitArea(ytBtn, 2);
     this._makeBouncyButton(ytBtn, 0.5, () => {
@@ -1303,7 +1303,7 @@ class GameScene extends Phaser.Scene {
   }
   _showNewBest() {
     const centerX = gameWidth / 2;
-    const badge = this.add.image(0, 0, "GJ_WebSheet", "GJ_newBest_001.png").setOrigin(0.5, 1);
+    const badge = this.add.image(0, 0, "GJ_GameSheet", "GJ_newBest_001.png").setOrigin(0.5, 1);
     const pctText = this.add.bitmapText(0, 2, "bigFont", this._lastPercent + "%", 65).setOrigin(0.5, 0).setScale(1.1);
     const group = this.add.container(centerX, 300, [badge, pctText]).setScrollFactor(0).setDepth(60).setScale(0.01);
     this.tweens.add({
@@ -1427,7 +1427,7 @@ class GameScene extends Phaser.Scene {
   }
   _showCompleteText() {
     const centerX = gameWidth / 2;
-    const titleImg = this.add.image(centerX, 250, "GJ_WebSheet", "GJ_levelComplete_001.png").setScrollFactor(0).setDepth(60).setScale(0.01);
+    const titleImg = this.add.image(centerX, 250, "GJ_GameSheet", "GJ_levelComplete_001.png").setScrollFactor(0).setDepth(60).setScale(0.01);
     this.tweens.add({
       targets: titleImg,
       scale: 1.1,
@@ -1450,7 +1450,7 @@ class GameScene extends Phaser.Scene {
     });
     const completeTints = [tintLimeGreen, 16777215];
     for (let t = 0; t < 2; t++) {
-      this.add.particles(centerX, 250, "GJ_WebSheet", {
+      this.add.particles(centerX, 250, "GJ_GameSheet", {
         frame: "square.png",
         speed: {
           min: 300,
@@ -1529,17 +1529,17 @@ class GameScene extends Phaser.Scene {
     const tableH = 460;
     const tableLeftX = (gameWidth - tableW) / 2;
     this._endLayerInternal.add(this.add.rectangle(tableLeftX + 356, 310, tableW, tableH, 0, 180 / 255));
-    const sideFrame = this.textures.getFrame("GJ_WebSheet", "GJ_table_side_001.png");
+    const sideFrame = this.textures.getFrame("GJ_GameSheet", "GJ_table_side_001.png");
     const sideStretch = sideFrame ? tableH / sideFrame.height : 1;
-    this._endLayerInternal.add(this.add.image(tableLeftX - 40, 80, "GJ_WebSheet", "GJ_table_side_001.png").setOrigin(0, 0).setScale(1, sideStretch));
-    this._endLayerInternal.add(this.add.image(tableLeftX + tableW + 40, 80, "GJ_WebSheet", "GJ_table_side_001.png").setOrigin(1, 0).setFlipX(true).setScale(1, sideStretch));
-    const tableTop = this.add.image(tableLeftX + 356, 70, "GJ_WebSheet", "GJ_table_top_001.png");
+    this._endLayerInternal.add(this.add.image(tableLeftX - 40, 80, "GJ_GameSheet", "GJ_table_side_001.png").setOrigin(0, 0).setScale(1, sideStretch));
+    this._endLayerInternal.add(this.add.image(tableLeftX + tableW + 40, 80, "GJ_GameSheet", "GJ_table_side_001.png").setOrigin(1, 0).setFlipX(true).setScale(1, sideStretch));
+    const tableTop = this.add.image(tableLeftX + 356, 70, "GJ_GameSheet", "GJ_table_top_001.png");
     this._endLayerInternal.add(tableTop);
-    this._endLayerInternal.add(this.add.image(tableLeftX + 356, 560, "GJ_WebSheet", "GJ_table_bottom_001.png"));
+    this._endLayerInternal.add(this.add.image(tableLeftX + 356, 560, "GJ_GameSheet", "GJ_table_bottom_001.png"));
     const chainY = tableTop.y - 65;
-    this._endLayerInternal.add(this.add.image(cx - 312, chainY, "GJ_WebSheet", "chain_01_001.png").setOrigin(0.5, 1));
-    this._endLayerInternal.add(this.add.image(cx + 312, chainY, "GJ_WebSheet", "chain_01_001.png").setOrigin(0.5, 1));
-    this._endLayerInternal.add(this.add.image(cx, 170, "GJ_WebSheet", "GJ_levelComplete_001.png").setScale(0.8));
+    this._endLayerInternal.add(this.add.image(cx - 312, chainY, "GJ_GameSheet", "chain_01_001.png").setOrigin(0.5, 1));
+    this._endLayerInternal.add(this.add.image(cx + 312, chainY, "GJ_GameSheet", "chain_01_001.png").setOrigin(0.5, 1));
+    this._endLayerInternal.add(this.add.image(cx, 170, "GJ_GameSheet", "GJ_levelComplete_001.png").setScale(0.8));
     const statsScale = 0.8;
     let statsY = 250;
     const attemptsLine = this.add.bitmapText(cx, statsY, "goldFont", "Attempts: " + this._attempts, 40).setOrigin(0.5, 0.5).setScale(statsScale);
@@ -1558,19 +1558,19 @@ class GameScene extends Phaser.Scene {
     const praise = praiseLines[Math.floor(Math.random() * praiseLines.length)];
     const praiseOffsetX = 225;
     this._endLayerInternal.add(this.add.bitmapText(cx + praiseOffsetX, statsRowForPraiseY, "bigFont", praise, 40).setOrigin(0.5, 0.5).setScale(0.8).setCenterAlign());
-    this._endLayerInternal.add(this.add.image(cx - praiseOffsetX, 352.5, "GJ_WebSheet", "getIt_001.png").setScale(1 / 1.5));
+    this._endLayerInternal.add(this.add.image(cx - praiseOffsetX, 352.5, "GJ_GameSheet", "getIt_001.png").setScale(1 / 1.5));
     for (let d = 0; d < EndScreenLinks.length; d++) {
       const row = EndScreenLinks[d];
       const dx = (d - 1) * praiseOffsetX;
       const dlScale = 1 / 1.5;
-      const dlImg = this.add.image(cx + dx, 437.5, "GJ_WebSheet", row.key + ".png").setScale(dlScale).setInteractive();
+      const dlImg = this.add.image(cx + dx, 437.5, "GJ_GameSheet", row.key + ".png").setScale(dlScale).setInteractive();
       this._endLayerInternal.add(dlImg);
       this._makeBouncyButton(dlImg, dlScale, () => window.open(row.url, "_blank"));
     }
     this._endStarX = cx + praiseOffsetX;
     this._endStarY = statsRowForPraiseY - 77.5;
     for (const spec of EndScreenButtons) {
-      const btn = this.add.image(cx + spec.dx, 555, "GJ_WebSheet", spec.frame).setInteractive();
+      const btn = this.add.image(cx + spec.dx, 555, "GJ_GameSheet", spec.frame).setInteractive();
       this._endLayerInternal.add(btn);
       this._makeBouncyButton(btn, 1, this._endScreenButtonAction(spec.kind));
     }
@@ -1581,7 +1581,7 @@ class GameScene extends Phaser.Scene {
     }
     const starX = this._endStarX;
     const starY = this._endStarY;
-    const starImg = this.add.image(starX, starY, "GJ_WebSheet", "GJ_bigStar_001.png").setScale(3).setAlpha(0);
+    const starImg = this.add.image(starX, starY, "GJ_GameSheet", "GJ_bigStar_001.png").setScale(3).setAlpha(0);
     this._endLayerInternal.add(starImg);
     this.tweens.add({
       targets: starImg,
@@ -1594,7 +1594,7 @@ class GameScene extends Phaser.Scene {
     this.time.delayedCall(100, () => {
       this._audio.playEffect("highscoreGet02");
       const burstY = starY + this._endLayerInternal.y;
-      this.add.particles(starX, burstY, "GJ_WebSheet", {
+      this.add.particles(starX, burstY, "GJ_GameSheet", {
         frame: "square.png",
         speed: {
           min: 200,

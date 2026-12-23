@@ -91,7 +91,7 @@ class Player {
     }
   }
   _initParticles(scene) {
-    this._particleEmitter = scene.add.particles(0, 0, "GJ_WebSheet", {
+    this._particleEmitter = scene.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       speed: {
         min: 110,
@@ -121,7 +121,7 @@ class Player {
     this._particleEmitter.stop();
     this._particleEmitter.setDepth(9);
     this._gameLayer.container.add(this._particleEmitter);
-    this._flyParticleEmitter = scene.add.particles(0, 0, "GJ_WebSheet", {
+    this._flyParticleEmitter = scene.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       speed: {
         min: 22,
@@ -154,7 +154,7 @@ class Player {
     this._flyParticleEmitter.stop();
     this._flyParticleEmitter.setDepth(9);
     this._gameLayer.container.add(this._flyParticleEmitter);
-    this._flyParticle2Emitter = scene.add.particles(0, 0, "GJ_WebSheet", {
+    this._flyParticle2Emitter = scene.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       speed: {
         min: 220,
@@ -187,7 +187,7 @@ class Player {
     this._flyParticle2Emitter.stop();
     this._flyParticle2Emitter.setDepth(9);
     this._gameLayer.container.add(this._flyParticle2Emitter);
-    this._shipDragEmitter = scene.add.particles(0, 0, "GJ_WebSheet", {
+    this._shipDragEmitter = scene.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       x: {
         min: -18,
@@ -251,10 +251,10 @@ class Player {
       tint: tintLimeGreen,
       emitting: false
     };
-    this._landEmitter1 = scene.add.particles(0, 0, "GJ_WebSheet", {
+    this._landEmitter1 = scene.add.particles(0, 0, "GJ_GameSheet", {
       ...landBurstConfig
     });
-    this._landEmitter2 = scene.add.particles(0, 0, "GJ_WebSheet", {
+    this._landEmitter2 = scene.add.particles(0, 0, "GJ_GameSheet", {
       ...landBurstConfig
     });
     this._aboveContainer = scene.add.container(0, 0);
@@ -543,7 +543,7 @@ class Player {
     const deathX = scene._playerWorldX - scene._cameraX;
     const deathY = gameYToWorldY(this.p.y) + this._lastCameraY;
     const explosionScale = 0.9;
-    scene.add.particles(deathX, deathY, "GJ_WebSheet", {
+    scene.add.particles(deathX, deathY, "GJ_GameSheet", {
       frame: "square.png",
       speed: {
         min: 200,
@@ -678,7 +678,7 @@ class Player {
         if (pieceCount % 2 == 0) {
           const life = 200 + Math.random() * 200;
           const imgRef = pieceImg;
-          trail = scene.add.particles(0, 0, "GJ_WebSheet", {
+          trail = scene.add.particles(0, 0, "GJ_GameSheet", {
             frame: "square.png",
             speed: 0,
             scale: {

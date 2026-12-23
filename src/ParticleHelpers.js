@@ -30,7 +30,7 @@ function spawnSparkleBurst(scene, tintA = 16777215, tintB = 16777215) {
   const baseX = 200 + (gameWidth - 400) * Math.random();
   const baseY = 200 + Math.random() * 240;
   tweenRadialGraphic(scene, baseX, baseY, 40, 140 + Math.random() * 60, 500, true, true, tintB);
-  scene.add.particles(baseX, baseY, "GJ_WebSheet", {
+  scene.add.particles(baseX, baseY, "GJ_GameSheet", {
     frame: "square.png",
     speed: {
       min: 520,

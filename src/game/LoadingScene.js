@@ -47,20 +47,20 @@ class LoadingScene extends Phaser.Scene {
       }
     }
 
-    this.add.image(camWidth / 2, camHeight / 2 - 140, "GJ_WebSheet", "RobTopLogoBig_001.png")
+    this.add.image(camWidth / 2, camHeight / 2 - 140, "GJ_GameSheet", "RobTopLogoBig_001.png")
       .setOrigin(0.5, 0.5)
       .setScale(0.9)
       .setDepth(10);
 
-    this.add.image(camWidth / 2, camHeight / 2 - 15, "GJ_WebSheet", "GJ_logo_001.png")
+    this.add.image(camWidth / 2, camHeight / 2 - 15, "GJ_GameSheet", "GJ_logo_001.png")
       .setOrigin(0.5, 0.5)
       .setDepth(10);
-    this.add.image(camWidth / 2, camHeight / 2 + 67.5, "GJ_WebSheet", "tryMe_001.png")
+    this.add.image(camWidth / 2, camHeight / 2 + 67.5, "GJ_GameSheet", "tryMe_001.png")
       .setOrigin(0.5, 0.5)
       .setDepth(10);
 
     const sliderScale = 0.9;
-    const grooveFrame = this.textures.getFrame("GJ_WebSheet", "slidergroove.png");
+    const grooveFrame = this.textures.getFrame("GJ_GameSheet", "slidergroove.png");
     const grooveWidth = grooveFrame ? grooveFrame.width : 400;
     const trackW = (grooveWidth - 8) * sliderScale;
     const sliderYs = [camHeight / 2 + 165]; // don't put multiple entries here, it creates multiple identical sliders lol 😭 
@@ -72,7 +72,7 @@ class LoadingScene extends Phaser.Scene {
         .setOrigin(0, 0.5)
         .setDepth(11);
       fill.setVisible(false);
-      const groove = this.add.image(camWidth / 2, y, "GJ_WebSheet", "slidergroove.png")
+      const groove = this.add.image(camWidth / 2, y, "GJ_GameSheet", "slidergroove.png")
         .setScale(sliderScale)
         .setDepth(12);
       this._progressBars.push({
@@ -142,7 +142,7 @@ class LoadingScene extends Phaser.Scene {
       if (file.type !== "image") {
         return;
       }
-      if (file.key === "GJ_WebSheet") {
+      if (file.multiFile && file.multiFile.type === "multiatlas") {
         return;
       }
       if (!url || url.indexOf("-hd.") < 0) {

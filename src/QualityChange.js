@@ -19,50 +19,7 @@ function fontFntPathForSpriteQuality(ldPath) {
   return fontFntPathWithHdSuffix(ldPath);
 }
 
-function scaleAtlasJsonForDoubleResolution(json) {
-  const out = JSON.parse(JSON.stringify(json));
-  const textures = out.textures;
-  if (!textures) {
-    return out;
-  }
-  for (let ti = 0; ti < textures.length; ti++) {
-    const tex = textures[ti];
-    if (tex.size) {
-      if (typeof tex.size.w === "number") {
-        tex.size.w *= 2;
-      }
-      if (typeof tex.size.h === "number") {
-        tex.size.h *= 2;
-      }
-    }
-    const frames = tex.frames;
-    if (!frames) {
-      continue;
-    }
-    for (let fi = 0; fi < frames.length; fi++) {
-      const fr = frames[fi];
-      if (fr.frame) {
-        fr.frame.x *= 2;
-        fr.frame.y *= 2;
-        fr.frame.w *= 2;
-        fr.frame.h *= 2;
-      }
-    }
-  }
-  return out;
-}
-
-function loadJsonSync(url) {
-  const xhr = new XMLHttpRequest();
-  xhr.open("GET", url, false);
-  xhr.send(null);
-  if (xhr.status !== 200 && xhr.status !== 0) {
-    throw new Error("Failed to load JSON: " + url + " (status " + xhr.status + ")");
-  }
-  return JSON.parse(xhr.responseText);
-}
-
-const HDTextureKeys = new Set(["GJ_WebSheet", "game_bg_01", "sliderBar", "square04_001", "GJ_square02"]);
+const HDTextureKeys = new Set(["GJ_GameSheet", "game_bg_01", "sliderBar", "square04_001", "GJ_square02"]);
 
 function installHdWebglSpriteQuadPatch(game) {
   if (spriteQuality !== "hd" || !game || !game.renderer) {
@@ -112,21 +69,34 @@ function applyHdTextureSizeFixes(scene) {
   if (spriteQuality !== "hd") {
     return;
   }
-  const atlasKey = "GJ_WebSheet";
+  const atlasKey = "GJ_GameSheet";
   if (scene.textures.exists(atlasKey)) {
     const atlasTex = scene.textures.get(atlasKey);
-    const src0 = atlasTex.source[0];
-    if (src0) {
-      src0.resolution = 2;
-    }
     const frameNames = atlasTex.getFrameNames();
+    let webFallbackIndex = -1;
+    for (let i = 0; i < frameNames.length; i++) {
+      const frame = atlasTex.get(frameNames[i]);
+      if (frame && frame.customData && frame.customData.atlasPage === "GJ_WebSheet-hd.png") {
+        webFallbackIndex = frame.sourceIndex;
+        break;
+      }
+    }
+    for (let si = 0; si < atlasTex.source.length; si++) {
+      const source = atlasTex.source[si];
+      if (si === webFallbackIndex) {
+        webFallbackIndex = si;
+        source.resolution = 2;
+      } else {
+        source.resolution = 1;
+      }
+    }
     for (let i = 0; i < frameNames.length; i++) {
       const name = frameNames[i];
       if (name === "__BASE") {
         continue;
       }
       const frame = atlasTex.get(name);
-      if (!frame || frame.trimmed) {
+      if (!frame || frame.trimmed || frame.sourceIndex !== webFallbackIndex) {
         continue;
       }
       const cd = frame.customData;
