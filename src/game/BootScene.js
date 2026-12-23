@@ -24,7 +24,7 @@ class BootScene extends Phaser.Scene {
     this.load.text("goldFontFnt", fontFntPathForSpriteQuality("assets/fonts/goldFont.fnt"));
   }
   create() {
-    applyHdTextureSizeFixes(this);
+    applyTextureSizeFixes(this);
     const goldFontFntText = this.cache.text.get("goldFontFnt");
     if (goldFontFntText) {
       registerBitmapFontFromFnt(this, "goldFont", goldFontFntText);

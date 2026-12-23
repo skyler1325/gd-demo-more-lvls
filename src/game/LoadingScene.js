@@ -193,7 +193,7 @@ class LoadingScene extends Phaser.Scene {
 
   create() {
     this._setProgress(1);
-    applyHdTextureSizeFixes(this);
+    applyTextureSizeFixes(this);
     initobjectsFromJson(this.cache.json.get("gjObjects"));
     this.cache.text.get("level_1");
 
