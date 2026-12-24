@@ -100734,6 +100734,7 @@ class GameScene extends Phaser.Scene {
         particle.y = this._glitterCenterY + (Math.random() * 2 - 1) * 320;
       }
     });
+    this.input.mouse.disableContextMenu();
     this._level.additiveContainer.add(this._glitterEmitter);
     this._bg.setTint(this._colorManager.getHex(COLOR_ID_BACKGROUND));
     this._level.setGroundColor(this._colorManager.getHex(COLOR_ID_GROUND));
@@ -100785,6 +100786,14 @@ class GameScene extends Phaser.Scene {
     this._makeBouncyButton(this._menuInfoBtn, 0.64, () => {
       this._buildInfoPopup();
     }, () => this._menuActive && !this._infoPopup);
+    this._menuEditorBtn = this.add.text(84, 33, "EDITOR", {
+      fontFamily: "Arial",
+      fontSize: "16px",
+      color: "#ffffff",
+      backgroundColor: "#1761b8",
+      padding: { x: 10, y: 7 }
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(30).setInteractive({ useHandCursor: true });
+    this._menuEditorBtn.on("pointerdown", () => this._openEditor());
     this._menuGlitter = this.add.particles(0, 0, "GJ_GameSheet", {
       frame: "square.png",
       speed: 0,
@@ -100853,6 +100862,22 @@ class GameScene extends Phaser.Scene {
         this._resumeGame();
       } else if (!this._menuActive && !this._slideIn && !this._state.isDead && !this._levelWon) {
         this._pauseGame();
+      }
+    });
+    this._editorReturnKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+    this._editorReturnKey.on("down", () => {
+      if (this._editorTestMode) {
+        this._returnToEditor();
+      }
+    });
+    this.input.on("pointerdown", pointer => {
+      if (!this._editorActive || pointer.y < 64) {
+        return;
+      }
+      if (pointer.button === 2) {
+        this._eraseEditorObject(pointer);
+      } else if (pointer.button === 0) {
+        this._placeEditorObject(pointer);
       }
     });
     this._paused = false;
@@ -100952,6 +100977,339 @@ class GameScene extends Phaser.Scene {
     this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.H).on("down", () => {
       this._fpsText.setVisible(!this._fpsText.visible);
     });
+  }
+  _editorPalette() {
+    return Object.keys(gjObjectById)
+      .map(Number)
+      .filter(id => id <= 142 && gjObjectById[id] && gjObjectById[id].frame)
+      .sort((a, b) => a - b);
+  }
+  _editorButton(container, x, label, action, width = 64) {
+    const bg = this.add.rectangle(x + width / 2, 30, width, 34, 0x174d83, 1)
+      .setStrokeStyle(1, 0x7dbaff, 1)
+      .setInteractive({ useHandCursor: true });
+    const text = this.add.text(x + width / 2, 30, label, {
+      fontFamily: "Arial",
+      fontSize: "14px",
+      color: "#ffffff"
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(502);
+    bg.setScrollFactor(0).setDepth(501);
+    bg.on("pointerdown", action);
+    container.add([bg, text]);
+    return bg;
+  }
+  _buildEditorToolbar() {
+    if (this._editorToolbar) {
+      this._editorToolbar.destroy();
+    }
+    const toolbar = this.add.container(0, 0).setScrollFactor(0).setDepth(500);
+    this._editorToolbar = toolbar;
+    const panel = this.add.rectangle(gameWidth / 2, 30, gameWidth, 60, 0x061d38, 0.94);
+    panel.setScrollFactor(0);
+    toolbar.add(panel);
+    let x = 14;
+    this._editorButton(toolbar, x, "New", () => {
+      this._saveEditorUndo();
+      this._editorObjects = [];
+      this._editorSettings = "";
+      this._refreshEditorLevel();
+    }, 52);
+    x += 58;
+    this._editorButton(toolbar, x, "‹", () => this._changeEditorObject(-1), 32);
+    x += 36;
+    this._editorButton(toolbar, x, "›", () => this._changeEditorObject(1), 32);
+    x += 38;
+    this._editorObjectLabel = this.add.text(x, 30, "", {
+      fontFamily: "Arial",
+      fontSize: "14px",
+      color: "#ffffff"
+    }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(502);
+    toolbar.add(this._editorObjectLabel);
+    this._editorHelpText = this.add.text(gameWidth - 12, 30, "Click: place  ·  Right-click: erase  ·  A/D: pan  ·  E: edit after test", {
+      fontFamily: "Arial",
+      fontSize: "12px",
+      color: "#b9d7f3"
+    }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(502);
+    toolbar.add(this._editorHelpText);
+    x += 116;
+    this._editorButton(toolbar, x, "Undo", () => this._undoEditor(), 54);
+    x += 58;
+    this._editorButton(toolbar, x, "Test", () => this._startEditorTest(), 54);
+    x += 58;
+    this._editorButton(toolbar, x, "Export", () => this._exportEditorLevel(), 62);
+    x += 66;
+    this._editorButton(toolbar, x, "Exit", () => this._closeEditor(), 52);
+    this._updateEditorObjectLabel();
+    this._editorGrid = this.add.graphics().setScrollFactor(0).setDepth(14);
+  }
+  _updateEditorObjectLabel() {
+    if (!this._editorObjectLabel) {
+      return;
+    }
+    const id = this._editorPalette()[this._editorPaletteIndex] || 1;
+    const def = getGjObjectById(id);
+    const names = {
+      solid: "Block",
+      hazard: "Hazard",
+      pad: "Pad",
+      ring: "Orb",
+      portal: "Portal",
+      deco: "Decoration",
+      speed: "Speed"
+    };
+    this._editorObjectLabel.setText(`${names[def.type] || "Object"} #${id}`);
+  }
+  _changeEditorObject(delta) {
+    const palette = this._editorPalette();
+    this._editorPaletteIndex = (this._editorPaletteIndex + delta + palette.length) % palette.length;
+    this._updateEditorObjectLabel();
+  }
+  _saveEditorUndo() {
+    this._editorUndo.push({
+      objects: this._editorObjects.map(object => ({ ...object, _raw: { ...object._raw } })),
+      settings: this._editorSettings
+    });
+    if (this._editorUndo.length > 50) {
+      this._editorUndo.shift();
+    }
+  }
+  _editorLevelText() {
+    const records = this._editorObjects.map(object => {
+      const fields = { ...(object._raw || {}) };
+      fields[1] = object.id;
+      fields[2] = object.x;
+      fields[3] = object.y;
+      return Object.keys(fields)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .flatMap(key => [String(key), String(fields[key])])
+        .join(",");
+    });
+    return `${this._editorSettings || ""};${records.join(";")};`;
+  }
+  _editorLevelBase64(compress = zlibExports.deflate) {
+    const bytes = compress(new TextEncoder().encode(this._editorLevelText()));
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary);
+  }
+  _refreshEditorLevel() {
+    const levelBase64 = this._editorLevelBase64();
+    this._player.detachOwnedFromLevelContainer();
+    const additiveContainer = this._level.additiveContainer;
+    const hadGlitter = this._glitterEmitter.parentContainer === additiveContainer;
+    if (hadGlitter) {
+      additiveContainer.remove(this._glitterEmitter, false);
+    }
+    try {
+      this._level.reloadLevelFromData(levelBase64, this._attemptsLabel);
+    } finally {
+      this._player.reattachOwnedToLevelContainer();
+      if (hadGlitter && this._glitterEmitter.scene) {
+        additiveContainer.add(this._glitterEmitter);
+      }
+    }
+    if (typeof window !== "undefined") {
+      window.__gdAppliedLevelB64 = null;
+    }
+    this._level.additiveContainer.setVisible(true).setPosition(-this._cameraX, this._cameraY);
+    this._level.container.setVisible(true).setPosition(-this._cameraX, this._cameraY);
+    this._level.topContainer.setVisible(true).setPosition(-this._cameraX, this._cameraY);
+    this._level.updateVisibility(this._cameraX);
+  }
+  _openEditor() {
+    if (!this._menuActive || this._editorActive) {
+      return;
+    }
+    if (typeof window !== "undefined" && window.__customlevel) {
+      this._applyPendingLevelReload();
+      this._editorInitialized = false;
+    }
+    if (!this._editorInitialized) {
+      const initialData = typeof window !== "undefined" && window.__gdAppliedLevelB64
+        ? window.__gdAppliedLevelB64
+        : this.cache.text.get("level_1");
+      const parsed = initialData ? parseCompressedGjLevelString(initialData) : { settings: "", objects: [] };
+      this._editorObjects = parsed.objects.map(object => ({ ...object, _raw: { ...object._raw } }));
+      this._editorSettings = parsed.settings;
+      this._editorUndo = [];
+      this._editorInitialized = true;
+    }
+    this._editorPaletteIndex = 0;
+    this._editorActive = true;
+    this._cameraX = -viewportHalfMinus150;
+    this._cameraY = 0;
+    this._cameraXRef._v = this._cameraX;
+    this._menuGlitter.setVisible(false);
+    [this._logo, this._robLogo, this._copyrightText, this._tryMeImg, this._menuFsBtn,
+      this._menuInfoBtn, this._menuEditorBtn, this._playBtn, ...this._downloadBtns].forEach(object => object && object.setVisible(false));
+    this._player.setCubeVisible(false);
+    this._player.setShipVisible(false);
+    this._pauseBtn.setVisible(false);
+    this._refreshEditorLevel();
+    this._buildEditorToolbar();
+  }
+  _closeEditor() {
+    if (!this._editorActive) {
+      return;
+    }
+    this._editorActive = false;
+    this._editorTestMode = false;
+    if (this._editorToolbar) {
+      this._editorToolbar.destroy();
+      this._editorToolbar = null;
+      this._editorObjectLabel = null;
+      this._editorHelpText = null;
+    }
+    if (this._editorGrid) {
+      this._editorGrid.destroy();
+      this._editorGrid = null;
+    }
+    this._level.additiveContainer.setVisible(false);
+    this._level.container.setVisible(false);
+    this._level.topContainer.setVisible(false);
+    this._menuGlitter.setVisible(true);
+    [this._logo, this._robLogo, this._copyrightText, this._tryMeImg, this._menuFsBtn,
+      this._menuInfoBtn, this._menuEditorBtn, this._playBtn, ...this._downloadBtns].forEach(object => object && object.setVisible(true));
+    if (!this._menuActive) {
+      this._menuActive = true;
+      this._cameraX = -viewportHalfMinus150;
+      this._cameraXRef._v = this._cameraX;
+      this._prevCameraX = this._menuCameraX;
+      this._level.shiftGroundTiles(this._cameraX - this._menuCameraX);
+    }
+  }
+  _placeEditorObject(pointer) {
+    const palette = this._editorPalette();
+    const id = palette[this._editorPaletteIndex];
+    if (!id) {
+      return;
+    }
+    this._saveEditorUndo();
+    const rawX = Math.max(0, Math.round((pointer.x + this._cameraX) / 30) * 15);
+    const rawY = Math.round((groundBaselineY - pointer.y + this._cameraY) / 30) * 15;
+    this._editorObjects.push({
+      id,
+      x: rawX,
+      y: rawY,
+      _raw: { 1: String(id), 2: String(rawX), 3: String(rawY) }
+    });
+    this._refreshEditorLevel();
+  }
+  _eraseEditorObject(pointer) {
+    if (!this._editorObjects.length) {
+      return;
+    }
+    const worldX = pointer.x + this._cameraX;
+    const gameY = groundBaselineY - pointer.y + this._cameraY;
+    let nearestIndex = -1;
+    let nearestDistance = Infinity;
+    this._editorObjects.forEach((object, index) => {
+      const distance = Math.hypot(object.x * 2 - worldX, object.y * 2 - gameY);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+    if (nearestIndex >= 0 && nearestDistance < 48) {
+      this._saveEditorUndo();
+      this._editorObjects.splice(nearestIndex, 1);
+      this._refreshEditorLevel();
+    }
+  }
+  _undoEditor() {
+    const previous = this._editorUndo.pop();
+    if (!previous) {
+      return;
+    }
+    this._editorObjects = previous.objects;
+    this._editorSettings = previous.settings;
+    this._refreshEditorLevel();
+  }
+  _exportEditorLevel() {
+    const blob = new Blob([this._editorLevelBase64(zlibExports.gzip)], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "my-level.gmd";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+  _startEditorTest() {
+    if (!this._editorActive) {
+      return;
+    }
+    this._editorActive = false;
+    this._editorTestMode = true;
+    this._editorToolbar.setVisible(false);
+    this._editorGrid.setVisible(false);
+    this._menuGlitter.setVisible(false);
+    [this._logo, this._robLogo, this._copyrightText, this._tryMeImg, this._menuFsBtn,
+      this._menuInfoBtn, this._menuEditorBtn, this._playBtn, ...this._downloadBtns].forEach(object => object && object.setVisible(false));
+    this._menuActive = false;
+    this._slideIn = false;
+    this._cameraX = -viewportHalfMinus150;
+    this._cameraY = 0;
+    this._cameraXRef._v = this._cameraX;
+    this._playerWorldX = 0;
+    this._state.reset();
+    this._state.y = 30;
+    this._state.onGround = true;
+    this._player.reset();
+    this._level.additiveContainer.setVisible(true).setPosition(-this._cameraX, 0);
+    this._level.container.setVisible(true).setPosition(-this._cameraX, 0);
+    this._level.topContainer.setVisible(true).setPosition(-this._cameraX, 0);
+    this._player.setCubeVisible(true);
+    this._attemptsLabel.setVisible(true);
+    this._positionAttemptsLabel();
+    this._pauseBtn.setVisible(true).setAlpha(75 / 255);
+    this._startLevelMusicWithOptionalPendingMp3();
+  }
+  _returnToEditor() {
+    this._editorTestMode = false;
+    this._paused = false;
+    this._audio.pauseMusic();
+    this._player.setCubeVisible(false);
+    this._player.setShipVisible(false);
+    this._pauseBtn.setVisible(false);
+    if (this._pauseContainer) {
+      this._pauseContainer.destroy();
+      this._pauseContainer = null;
+    }
+    this._editorActive = true;
+    this._editorToolbar.setVisible(true);
+    this._editorGrid.setVisible(true);
+    this._level.resetObjects();
+    this._refreshEditorLevel();
+  }
+  _updateEditor() {
+    const panSpeed = 12;
+    if (this._leftKey.isDown || this._aKey.isDown) {
+      this._cameraX = Math.max(-viewportHalfMinus150, this._cameraX - panSpeed);
+    } else if (this._rightKey.isDown || this._dKey.isDown) {
+      this._cameraX += panSpeed;
+    }
+    this._cameraXRef._v = this._cameraX;
+    this._level.additiveContainer.x = -this._cameraX;
+    this._level.container.x = -this._cameraX;
+    this._level.topContainer.x = -this._cameraX;
+    this._level.updateVisibility(this._cameraX);
+    this._level.updateGroundTiles(0);
+    if (this._editorGrid) {
+      const grid = this._editorGrid;
+      grid.clear();
+      grid.lineStyle(1, 0xffffff, 0.12);
+      const offsetX = ((-this._cameraX % 30) + 30) % 30;
+      for (let x = offsetX; x <= gameWidth; x += 30) {
+        grid.lineBetween(x, 64, x, gameHeight);
+      }
+      const offsetY = ((groundBaselineY + this._cameraY) % 30 + 30) % 30;
+      for (let y = offsetY; y <= gameHeight; y += 30) {
+        grid.lineBetween(0, y, gameWidth, y);
+      }
+    }
   }
   toggleGlitter(enabled) {
     const g = this._glitterEmitter;
@@ -101451,6 +101809,18 @@ class GameScene extends Phaser.Scene {
         }
       });
     }
+    if (this._menuEditorBtn) {
+      this.tweens.add({
+        targets: this._menuEditorBtn,
+        y: -this._menuEditorBtn.height,
+        duration: 300,
+        ease: "Quad.In",
+        onComplete: () => {
+          this._menuEditorBtn.destroy();
+          this._menuEditorBtn = null;
+        }
+      });
+    }
     this._closeInfoPopup();
     if (this._tryMeImg) {
       this.tweens.add({
@@ -101722,6 +102092,10 @@ class GameScene extends Phaser.Scene {
       this._fpsText.setText(Math.round(this._fpsFrames * 1000 / this._fpsAccum));
       this._fpsAccum = 0;
       this._fpsFrames = 0;
+    }
+    if (this._editorActive) {
+      this._updateEditor();
+      return;
     }
     if (this._paused) {
       const pauseResumeHeld = this._spaceKey.isDown || this._upKey.isDown;
